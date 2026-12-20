@@ -4,6 +4,8 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.animation.Animator;
+import android.app.AlertDialog;
+import android.widget.EditText;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.app.Activity;
@@ -1697,7 +1699,38 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
             }
         }
     }
+private void openExteraLyrics(MessageObject mo) {
+    if (mo == null || activity == null) return;
 
+    String title = mo.getMusicTitle();
+    String artist = mo.getMusicAuthor();
+
+    if (title == null) title = "Неизвестный трек";
+    if (artist == null) artist = "Неизвестный исполнитель";
+
+    String key = title + "_" + artist;
+
+    android.content.SharedPreferences prefs =
+        activity.getSharedPreferences("ExteraLyrics", Context.MODE_PRIVATE);
+
+    EditText input = new EditText(activity);
+    input.setText(prefs.getString(key, ""));
+    input.setHint("Введи текст песни...");
+    input.setSingleLine(false);
+    input.setMinLines(8);
+    input.setGravity(Gravity.TOP);
+    input.setPadding(dp(16), dp(12), dp(16), dp(12));
+
+    new AlertDialog.Builder(activity)
+        .setTitle("ExteraLyrics")
+        .setMessage(title + " — " + artist)
+        .setView(input)
+        .setPositiveButton("Сохранить", (dialog, which) -> {
+            prefs.edit().putString(key, input.getText().toString()).apply();
+        })
+        .setNegativeButton("Отмена", null)
+        .show();
+}
     private void showMenu(View anchor) {
         MessageObject mo = current;
         if (mo == null || activity == null) {
@@ -1757,6 +1790,10 @@ public class PlayerSheet extends BottomSheet implements NotificationCenter.Notif
             o.dismiss();
             openClassic();
         });
+        o.add(R.drawable.msg_filled_data_music, "ExteraLyrics", () -> {
+    o.dismiss();
+    openExteraLyrics(mo);
+});
         o.setGravity(LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT);
         o.show();
     }

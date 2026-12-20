@@ -4,18 +4,16 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  inspect:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Download repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Show Java sources
+      - name: Inspect project
         run: |
-          find plugins/md3_player/src -name "*.java" -print
-
-      - name: Check plugin entry
-        run: |
+          echo "=== Java files ==="
+          find plugins/md3_player/src -name "*.java"
+          echo "=== Build files ==="
+          find . -maxdepth 4 \( -name "*.jar" -o -name "*.aar" -o -name "build.gradle*" -o -name "pom.xml" \)
+          echo "=== Plugin entry ==="
           grep -n "DEX_B64" plugins/md3_player/plugin.py
-          test -f plugins/md3_player/plugin.py

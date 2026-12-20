@@ -9,11 +9,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Inspect project
+      - name: Check SDK availability
         run: |
-          echo "=== Java files ==="
-          find plugins/md3_player/src -name "*.java"
-          echo "=== Build files ==="
-          find . -maxdepth 4 \( -name "*.jar" -o -name "*.aar" -o -name "build.gradle*" -o -name "pom.xml" \)
-          echo "=== Plugin entry ==="
-          grep -n "DEX_B64" plugins/md3_player/plugin.py
+          echo "Checking public ExteraGram SDK repositories"
+          git ls-remote https://github.com/ExteraGram/ExteraGram HEAD || true
+          git ls-remote https://github.com/DrKLO/Telegram HEAD || true
